@@ -1,13 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Klaim Barang')
 @section('content')
-@php
-    $claims = [
-        ['barang' => 'Kartu Mahasiswa', 'tanggal' => '22 Oktober 2026', 'status' => 'menunggu'],
-        ['barang' => 'Payung Biru', 'tanggal' => '19 Oktober 2026', 'status' => 'disetujui'],
-        ['barang' => 'Tas Hitam', 'tanggal' => '18 Oktober 2026', 'status' => 'ditolak'],
-    ];
-@endphp
 <x-page-title title="Klaim Barang" subtitle="Pantau klaim kepemilikan yang kamu ajukan" />
 <section class="panel mx-auto max-w-3xl">
     <div class="mb-4 flex items-center justify-between">
@@ -18,16 +11,19 @@
         <table class="w-full text-left text-sm">
             <thead><tr class="border-b border-neutral-300 font-display italic"><th class="py-2">Barang</th><th>Tanggal klaim</th><th>Status</th><th></th></tr></thead>
             <tbody>
-            @foreach ($claims as $c)
+            @forelse ($claims as $c)
                 <tr class="border-b border-neutral-200">
-                    <td class="py-3 font-semibold">{{ $c['barang'] }}</td>
-                    <td>{{ $c['tanggal'] }}</td>
-                    <td><x-badge :type="$c['status']" /></td>
+                    <td class="py-3 font-semibold">{{ $c->item->nama }}</td>
+                    <td>{{ $c->tanggal_label }}</td>
+                    <td><x-badge :type="$c->dikembalikan_at ? 'dikembalikan' : $c->status" />
+                        @if ($c->status === 'ditolak' && $c->alasan_penolakan)<p class="mt-1 text-xs text-red-700">Alasan: {{ $c->alasan_penolakan }}</p>@endif</td>
                     <td class="text-right text-xs">
-                        @if ($c['status'] === 'disetujui') Hubungi admin untuk pengambilan barang @endif
+                        @if ($c->status === 'disetujui' && ! $c->dikembalikan_at) Hubungi admin untuk pengambilan barang @endif
                     </td>
                 </tr>
-            @endforeach
+            @empty
+                <tr><td colspan="4" class="py-8 text-center">Belum ada klaim yang kamu ajukan.</td></tr>
+            @endforelse
             </tbody>
         </table>
     </div>

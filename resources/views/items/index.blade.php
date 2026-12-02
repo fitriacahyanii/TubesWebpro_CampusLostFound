@@ -24,7 +24,7 @@
 <section class="panel">
     <div class="mb-3 flex items-baseline justify-between">
         <h2 class="text-xl">Daftar Barang</h2>
-        <span class="text-xs text-neutral-500">{{ $items->count() }} dari {{ $total }} barang</span>
+        <span class="text-xs text-neutral-500">{{ $items->total() }} dari {{ $total }} barang</span>
     </div>
     <p class="mb-5 border-l-4 border-navy bg-blue-100 px-4 py-3 text-sm font-semibold">Katalog menampilkan laporan yang sudah terverifikasi atau sudah dikembalikan</p>
 
@@ -35,5 +35,7 @@
     @empty
         <p class="py-10 text-center text-sm">Tidak ada barang yang cocok. Ubah kata kunci atau reset filter.</p>
     @endforelse
+
+    <div class="mt-6">{{ $items->links() }}</div>
 </section>
 @endsection
