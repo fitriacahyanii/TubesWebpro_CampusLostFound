@@ -33,4 +33,12 @@
         <a href="{{ route('katalog') }}" class="btn-muted">Kembali ke katalog</a>
     </div>
 </article>
+@if (auth()->user()?->isAdmin() && $item->status === 'terverifikasi')
+<form method="POST" action="{{ route('admin.laporan.turunkan', $item) }}" class="panel mx-auto mt-6 max-w-xl space-y-3">
+    @csrf
+    <label for="alasan" class="block text-sm font-bold">Alasan menurunkan laporan</label>
+    <input id="alasan" name="alasan" class="input" maxlength="500" required>
+    <button class="btn-danger">Turunkan dari katalog</button>
+</form>
+@endif
 @endsection

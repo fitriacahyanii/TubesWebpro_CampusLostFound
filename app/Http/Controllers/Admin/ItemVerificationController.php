@@ -38,4 +38,20 @@ class ItemVerificationController extends Controller
 
         return $this->respond($request, "Laporan \"{$item->nama}\" ditolak.");
     }
+
+    /** Moderasi: turunkan laporan yang sudah tayang dari katalog. */
+    public function takedown(Request $request, Item $item): JsonResponse|RedirectResponse
+    {
+        $data = $request->validate(['alasan' => ['required', 'string', 'max:500']]);
+
+        if ($item->status !== Item::STATUS_TERVERIFIKASI
+            || $item->claims()->whereIn('status', ['menunggu', 'disetujui'])->exists()) {
+            return back()->with('error', 'Laporan tidak bisa diturunkan. Selesaikan dulu klaim yang berjalan.');
+        }
+
+        $item->update(['status' => Item::STATUS_DITOLAK, 'alasan_penolakan' => $data['alasan']]);
+        $item->pelapor->notify(StatusUpdated::laporanDitolak($item, $data['alasan']));
+
+        return redirect()->route('admin.dashboard')->with('status', 'Laporan diturunkan dari katalog.');
+    }
 }

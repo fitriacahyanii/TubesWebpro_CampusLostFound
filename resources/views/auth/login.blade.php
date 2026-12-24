@@ -7,6 +7,7 @@
     <h2 class="text-lg">Masuk ke Akun</h2>
     <x-field label="Email" name="email" type="email" placeholder="Masukkan email" />
     <x-field label="Password" name="password" type="password" placeholder="Masukkan password" />
+    <p class="text-right text-sm"><a href="{{ route('password.request') }}" class="font-semibold underline">Lupa password?</a></p>
     <button class="btn-primary w-full">Login</button>
     <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="remember" value="1"> Ingat saya</label>
     <p class="text-center text-sm">Belum punya akun? <a href="{{ route('register') }}" class="font-bold underline">Daftar sekarang</a></p>

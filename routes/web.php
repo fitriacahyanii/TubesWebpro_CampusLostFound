@@ -5,9 +5,10 @@ use App\Http\Controllers\Api;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClaimController;
 use App\Http\Controllers\ItemController;
+use App\Http\Controllers\PasswordResetController;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/katalog');
+Route::view('/', 'home')->name('beranda');
 
 /* ---------- Katalog (publik) ---------- */
 Route::get('/katalog', [ItemController::class, 'index'])->name('katalog');
@@ -17,6 +18,11 @@ Route::get('/katalog/{item}', [ItemController::class, 'show'])->name('katalog.sh
 Route::middleware('guest')->group(function () {
     Route::view('/login', 'auth.login')->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.post');
+
+    Route::view('/lupa-password', 'auth.forgot')->name('password.request');
+    Route::post('/lupa-password', [PasswordResetController::class, 'send'])->middleware('throttle:5,1')->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'update'])->name('password.update');
 
     Route::view('/registrasi', 'auth.register')->name('register');
     Route::post('/registrasi', [AuthController::class, 'register'])->middleware('throttle:10,1')->name('register.post');
@@ -29,6 +35,9 @@ Route::middleware(['auth', 'role:mahasiswa'])->group(function () {
 
     Route::view('/laporan', 'items.create')->name('laporan.create');
     Route::post('/laporan', [ItemController::class, 'store'])->name('laporan.store');
+    Route::get('/laporan/{item}/edit', [ItemController::class, 'edit'])->name('laporan.edit');
+    Route::put('/laporan/{item}', [ItemController::class, 'update'])->name('laporan.update');
+    Route::delete('/laporan/{item}', [ItemController::class, 'destroy'])->name('laporan.destroy');
     Route::get('/status-laporan', [ItemController::class, 'status'])->name('status.index');
 
     Route::view('/notifikasi', 'notifikasi.index')->name('notifikasi.index');
@@ -41,9 +50,12 @@ Route::middleware(['auth', 'role:mahasiswa'])->group(function () {
 /* ---------- Area admin ---------- */
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', Admin\DashboardController::class)->name('dashboard');
+    Route::resource('users', Admin\UserController::class)->only(['index', 'store', 'update', 'destroy']);
 
     Route::post('/laporan/{item}/verifikasi', [Admin\ItemVerificationController::class, 'verify'])->name('laporan.verifikasi');
     Route::post('/laporan/{item}/tolak', [Admin\ItemVerificationController::class, 'reject'])->name('laporan.tolak');
+
+    Route::post('/laporan/{item}/turunkan', [Admin\ItemVerificationController::class, 'takedown'])->name('laporan.turunkan');
 
     Route::post('/klaim/{claim}/setujui', [Admin\ClaimReviewController::class, 'approve'])->name('klaim.setujui');
     Route::post('/klaim/{claim}/tolak', [Admin\ClaimReviewController::class, 'reject'])->name('klaim.tolak');
