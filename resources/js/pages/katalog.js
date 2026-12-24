@@ -9,7 +9,9 @@ import { api, badge, esc, errorBox, loading } from '../lib/ui';
 
 function card(item) {
     return `
-<article class="flex flex-col rounded-lg border border-neutral-700 bg-white p-5">
+<article class="flex flex-col rounded-2xl border border-neutral-200 bg-white p-4">
+    <div class="mb-3 grid h-32 place-items-center overflow-hidden rounded-xl bg-blue-50 text-3xl font-bold text-brand">${item.foto_url
+        ? `<img src="${esc(item.foto_url)}" alt="" class="h-full w-full object-cover">` : esc(item.nama.charAt(0).toUpperCase())}</div>
     <h3 class="text-lg">${esc(item.nama)}</h3>
     ${badge(item.jenis, 'mt-1 w-fit')}
     <dl class="mt-3 space-y-1 text-sm">
@@ -18,7 +20,7 @@ function card(item) {
         <div class="flex gap-2"><dt class="font-display font-bold italic">Tanggal:</dt><dd>${esc(item.tanggal_label)}</dd></div>
     </dl>
     ${item.status === 'dikembalikan' ? `<p class="mt-2">${badge('dikembalikan')}</p>` : ''}
-    <a href="${esc(item.url)}" class="btn-primary mt-4 w-fit">Lihat detail</a>
+    <a href="${esc(item.url)}" class="btn-primary mt-auto w-full">Lihat detail</a>
 </article>`;
 }
 
@@ -68,7 +70,7 @@ export function initKatalog(root) {
             list.removeAttribute('aria-busy');
             count.textContent = `${res.meta.total} dari ${res.meta.total_publik} barang`;
             list.innerHTML = res.data.length
-                ? `<div class="grid gap-5 md:grid-cols-2">${res.data.map(card).join('')}</div>`
+                ? `<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${res.data.map(card).join('')}</div>`
                 : '<p class="py-10 text-center text-sm">Tidak ada barang yang cocok. Ubah kata kunci atau reset filter.</p>';
             nav.innerHTML = pager(res.meta);
         } catch (e) {

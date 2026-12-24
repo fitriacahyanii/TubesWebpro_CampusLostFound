@@ -27,6 +27,9 @@ class ItemResource extends JsonResource
             'foto_url' => $this->foto_url,
             'status' => $this->status,
             'alasan_penolakan' => $this->alasan_penolakan,
+            'bisa_ubah' => $request->user()?->id === $this->user_id && in_array($this->status, ['menunggu', 'ditolak'], true),
+            'edit_url' => route('laporan.edit', $this->resource),
+            'hapus_url' => route('laporan.destroy', $this->resource),
             'url' => route('katalog.show', $this->resource),
         ];
     }
